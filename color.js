@@ -37,8 +37,12 @@ const Color=(()=>{
   const cercaDe=(h,P)=>{const t=hexLab(h);return P.map((x,k)=>({k,x,d:dE(hexLab(x[3]),t)})).sort((a,b)=>a.d-b.d)};
   const km=(a,b,c,d)=>{const r=Math.PI/180,q=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(q))};
   const cercanas=(la,lo,D,cad)=>D.tiendas.filter(t=>!cad||cad.has(t[0])).map(t=>({t,km:km(la,lo,t[1],t[2])})).sort((a,b)=>a.km-b.km);
+  // Claridad estimada sin hoja. Lo que ve la cámara depende de la luz; la relación entre piel y blanco del ojo, casi no.
+  function claridad(piel,raz){const y=lum(piel);if(!raz)return null;const e=Math.min(.68,Math.max(.03,.28*raz)),v=Math.exp(.9*Math.log(e)+.1*Math.log(Math.max(y,.01)));return 116*f(Math.max(v,y*.8))-16}
+  // Color de piel verosímil para una claridad y un matiz (0 rosado, .5 equilibrado, 1 dorado), según las bases reales.
+  function tonoEn(L,m,labs){const v=[...labs].sort((a,b)=>Math.abs(a[0]-L)-Math.abs(b[0]-L)).slice(0,30).sort((a,b)=>tinte(a)-tinte(b)),i=Math.round(4+m*21),q=v.slice(Math.max(0,i-3),i+4);return[L,...[1,2].map(k=>q.reduce((s,x)=>s+x[k],0)/q.length)]}
   // Hoja blanca: con la hoja y la piel en el mismo cuadro se descuenta el color y la fuerza de la luz.
   function conHoja(piel,hoja){const s=hoja.map(aS),l=linLab(hoja);if(Math.max(...s)>.982)return{error:'La hoja se ve quemada por la luz. Aléjate un poco de la ventana o lámpara y toca de nuevo.'};if(Math.max(...s)<.35)return{error:'La hoja se ve muy oscura. Busca más luz y toca de nuevo.'};if(Math.hypot(l[1],l[2])>32||lum(hoja)<lum(piel)*.95)return{error:'Eso no parece la hoja blanca. Toca el centro de la hoja.'};
     const r=piel.map((c,i)=>Math.min(1,c*.88/hoja[i])),q=linLab(r);if(q[0]<15||q[0]>94)return{error:'La medición salió fuera de rango. Pon la hoja pegada a la cara, con la misma luz.'};return{piel:r}}
-  return{aLin,aS,hexLin,linHex,linLab,hexLab,lum,dE,tinte,ita,grupoIta,matiz,nombreMatiz,cercania,mejores,labiales,familia,parecidos,cercaDe,km,cercanas,conHoja}})();
+  return{aLin,aS,hexLin,linHex,linLab,hexLab,lum,dE,tinte,ita,grupoIta,matiz,nombreMatiz,cercania,mejores,labiales,familia,parecidos,cercaDe,km,cercanas,conHoja,claridad,tonoEn}})();
 if(typeof module!=='undefined')module.exports=Color;

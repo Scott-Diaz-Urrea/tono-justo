@@ -16,9 +16,14 @@ const Rostro=(()=>{
   function parche(im,P,ids,r){const v=[],{width:w,height:h,data:d}=im;for(const i of ids){const cx=P[i].x*w,cy=P[i].y*h;for(let y=Math.max(0,Math.ceil(cy-r));y<=Math.min(h-1,cy+r);y++)for(let x=Math.max(0,Math.ceil(cx-r));x<=Math.min(w-1,cx+r);x++)if((x-cx)**2+(y-cy)**2<=r*r){const o=(y*w+x)*4;v.push([Color.aLin(d[o]/255),Color.aLin(d[o+1]/255),Color.aLin(d[o+2]/255)])}}return v}
   function centro(v,a=.3,b=.8){if(!v.length)return null;v=[...v].sort((p,q)=>Color.lum(p)-Color.lum(q)).slice(Math.floor(v.length*a),Math.max(1,Math.ceil(v.length*b)));return[0,1,2].map(i=>v.reduce((s,p)=>s+p[i],0)/v.length)}
   const ancho=(P,w,h)=>Math.hypot((P[234].x-P[454].x)*w,(P[234].y-P[454].y)*h);
+  // Blanco del ojo: referencia de luz que va en la misma cara. Devuelve cuánto más clara es la piel que él.
+  function blanco(im,P){const w=im.width,h=im.height,v=[];if(!P[477])return null;for(const[o,c,b]of[[OD,468,469],[OI,473,474]]){const p=o.map(i=>[P[i].x*w,P[i].y*h]),R=Math.hypot((P[c].x-P[b].x)*w,(P[c].y-P[b].y)*h)*1.15,xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);
+      for(let y=Math.max(0,Math.floor(Math.min(...ys)));y<=Math.min(h-1,Math.max(...ys));y++)for(let x=Math.max(0,Math.floor(Math.min(...xs)));x<=Math.min(w-1,Math.max(...xs));x++){let d=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])d=!d;
+        if(d&&Math.hypot(x-P[c].x*w,y-P[c].y*h)>R){const k=(y*w+x)*4,q=im.data;v.push(Color.lum([q[k],q[k+1],q[k+2]].map(z=>Color.aLin(z/255))))}}}
+    if(v.length<24)return null;v.sort((a,b)=>b-a);const t=v.slice(Math.floor(v.length*.05),Math.ceil(v.length*.3));return t.reduce((s,z)=>s+z,0)/t.length}
   function medir(im,P){const an=ancho(P,im.width,im.height),r=Math.max(2,an*.045),z={};for(const k in ZONAS)z[k]=parche(im,P,ZONAS[k],r);const c={};for(const k in z)c[k]=centro(z[k]);
     if(Object.values(c).some(x=>!x))return null;const piel=[0,1,2].map(i=>(c.mejillaD[i]+c.mejillaI[i]+c.mandibula[i]+c.frente[i])/4),labio=centro(parche(im,P,[17,84,314],Math.max(1.5,an*.015)))||piel;
-    return{zonas:z,centros:c,piel,labio,lado:Math.abs(Color.linLab(c.mejillaD)[0]-Color.linLab(c.mejillaI)[0]),ancho:an/im.width}}
+    const ojo=blanco(im,P);return{raz:ojo>.0005?Color.lum(piel)/ojo:null,zonas:z,centros:c,piel,labio,lado:Math.abs(Color.linLab(c.mejillaD)[0]-Color.linLab(c.mejillaI)[0]),ancho:an/im.width}}
   // Lecturas cosméticas relativas al propio rostro; la hoja (luz) solo cambia la escala, por eso basta k.
   function analizar(m,k=[1,1,1]){const L=c=>Color.linLab(c.map((x,i)=>Math.min(1,x*k[i]))),ref=L(m.piel),r={};for(const z in NOMBRES){const px=m.zonas[z].map(L),n=px.length,md=q=>{const s=px.map(p=>p[q]).sort((a,b)=>a-b);return s[n>>1]},l=md(0),a=md(1),sd=Math.sqrt(px.reduce((s,p)=>s+(p[0]-l)**2,0)/n);
       r[z]={rojez:a-ref[1],claridad:l-ref[0],brillo:px.filter(p=>p[0]>l+9&&Math.hypot(p[1],p[2])<Math.hypot(a,md(2))*.85).length/n*100,variacion:sd}}return r}

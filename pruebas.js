@@ -13,4 +13,6 @@ t('todo producto tiene enlace a la ficha del tono, nunca a una búsqueda',()=>{c
 t('cada enlace de base es de un solo tono',()=>{const v=new Set;for(const x of D.tonos)for(const[u]of Object.values(x[4])){a(!NEC.test(u),u);a(!v.has(u),u);v.add(u)}});
 t('la recomendación normal solo trae bases con enlace',()=>D.tonos.forEach(x=>{const r=C.mejores(C.hexLab(x[3]),D);a(r.length>=5);r.forEach(o=>a(Object.keys(o.m.t[4]).length))}));
 t('rubor y sombra sugieren al menos 4 productos distintos',()=>D.tonos.forEach(x=>{for(const g of['rub','som']){const r=C.parecidos(C.hexLab(x[3]),.5,g,D.prods[g]);a(new Set(r.map(o=>o.k)).size===r.length&&r.length>=4,g+x[3]+r.length)}}));
+t('la misma piel con un cuarto de la luz queda casi igual',()=>{for(const[h,z]of[['#e1b8a8',1.95],['#cc9075',1.25],['#af7160',1.05]]){const p=C.hexLin(h),L=k=>C.claridad(p.map(x=>x*k),z);a(L(1)-L(.25)<13,h+' '+L(1)+' '+L(.25));a(C.linLab(p)[0]-C.linLab(p.map(x=>x*.25))[0]>22)}a(C.claridad(C.hexLin('#74625b'),2.08)>62)});
+t('la escala de tonos va de clara a oscura con color de piel',()=>{const l=D.tonos.map(x=>C.hexLab(x[3]));for(const L of[91,65,41,25])for(const m of[0,.5,1]){const q=C.tonoEn(L,m,l);a(q[0]===L&&q[1]>0&&q[2]>0)}a(C.tinte(C.tonoEn(65,0,l))<C.tinte(C.tonoEn(65,1,l)))});
 console.log(n+' pruebas correctas');
