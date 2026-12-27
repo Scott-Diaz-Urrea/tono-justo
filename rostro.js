@@ -28,10 +28,22 @@ const Rostro=(()=>{
     for(const g of[a,b]){g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,512,512);g.globalCompositeOperation='lighter'}
     a.fillStyle='#f00';a.beginPath();for(const s of[OV,OD,OI,LE,CD,CI])tr(a,s);a.fill('evenodd');a.fillStyle='#0f0';a.beginPath();tr(a,LE);tr(a,LI);a.fill('evenodd');
     const an=Math.hypot(q(234)[0]-q(454)[0],q(234)[1]-q(454)[1]);
-    for(const[i,j]of[[50,234],[280,454]]){const c=mz(i,j,.2),e=q(j),R=an*.25;a.save();a.translate(...c);a.rotate(Math.atan2(e[1]-c[1],e[0]-c[0]));a.scale(1.2,.72);const g=a.createRadialGradient(0,0,0,0,0,R);for(let s=0;s<=8;s++)g.addColorStop(s/8,`rgb(0,0,${Math.round(255*(Math.exp(-3.6*(s/8)**2)-Math.exp(-3.6))/(1-Math.exp(-3.6)))})`);a.fillStyle=g;a.fillRect(-R,-R,2*R,2*R);a.restore()}
-    // Sombra difuminada: más pigmento junto a las pestañas y hacia afuera
-    b.fillStyle='rgb(36,0,0)';for(const[p,s]of[[PD,SD],[PI,SI]])for(let n=1;n<=7;n++){const f=n/7*.92;b.beginPath();tr(b,[...p,...s.map((z,j)=>mz(p[[7,6,4,2,1][j]],z,f*(.72+.07*j)))]);b.fill()}
-    b.fillStyle='#0f0';for(const p of[PD,PI]){const v=p.map(q),e=v[0],n=v[8],dx=e[0]-n[0],dy=e[1]-n[1],l=Math.hypot(dx,dy)||1,s=Math.sign(dx)||1,arr=[dy/l*s,-dx/l*s],up=v.map((o,i)=>{const g=l*(.042-.034*i/8);return[o[0]+arr[0]*g,o[1]+arr[1]*g]}),punta=ala?[e[0]+dx/l*l*.12+arr[0]*l*.1,e[1]+dy/l*l*.12+arr[1]*l*.1]:e;b.beginPath();tr(b,[...v].reverse().concat([punta],up));b.fill()}
-    b.fillStyle='#00f';for(const c of[CD,CI]){b.beginPath();tr(b,c);b.fill()}
+    // Rubor: sobre el pómulo, alargado hacia la sien; se angosta en la mejilla que queda de lado
+    const vis=[Math.hypot(q(50)[0]-q(234)[0],q(50)[1]-q(234)[1]),Math.hypot(q(280)[0]-q(454)[0],q(280)[1]-q(454)[1])],med=(vis[0]+vis[1])/2||1;
+    [[50,127],[280,356]].forEach(([i,j],n)=>{const c=mz(i,j,.2),e=q(j),R=an*.25,f=Math.min(1.1,Math.max(.45,vis[n]/med));a.save();a.translate(...c);a.rotate(Math.atan2(e[1]-c[1],e[0]-c[0]));a.scale(1.3*f,.7);const g=a.createRadialGradient(0,0,0,0,0,R);for(let s=0;s<=8;s++)g.addColorStop(s/8,`rgb(0,0,${Math.round(255*(Math.exp(-3.4*(s/8)**2)-Math.exp(-3.4))/(1-Math.exp(-3.4)))})`);a.fillStyle=g;a.fillRect(-R,-R,2*R,2*R);a.restore()});
+    // Sombra: más pigmento junto a las pestañas y en la esquina externa, y se pierde hacia la ceja
+    const OJ=[[PD,SD,OD],[PI,SI,OI]];for(const[p,s,o]of OJ){const alto=(j,f)=>mz(p[[7,6,4,2,1][j]],s[j],f*(.86+.09*j));
+      b.fillStyle='rgb(30,0,0)';for(let n=1;n<=6;n++){b.beginPath();tr(b,[...p,...[0,1,2,3,4].map(j=>alto(j,n/6))]);b.fill()}
+      b.fillStyle='rgb(34,0,0)';for(let n=1;n<=3;n++){b.beginPath();tr(b,[p[4],p[3],p[2],p[1],p[0],alto(4,n/3.4),alto(3,n/3.4)]);b.fill()}
+      const ab=o.slice(12).concat(p[0]).map(q),l=Math.hypot(q(p[0])[0]-q(p[8])[0],q(p[0])[1]-q(p[8])[1])*.07;b.fillStyle='rgb(80,0,0)';b.beginPath();tr(b,[...ab,...ab.map(v=>[v[0],v[1]+l]).reverse()]);b.fill();
+      // El globo del ojo queda limpio
+      b.globalCompositeOperation='multiply';b.fillStyle='#0ff';b.beginPath();tr(b,o);b.fill();b.globalCompositeOperation='lighter'}
+    // Delineado: fino adentro, más grueso afuera, y una sombra leve entre las pestañas
+    for(const p of[PD,PI]){const v=p.map(q),e=v[0],n=v[8],dx=e[0]-n[0],dy=e[1]-n[1],l=Math.hypot(dx,dy)||1,s=Math.sign(dx)||1,ar=[dy/l*s,-dx/l*s],borde=(k0,k1)=>v.map((o,i)=>{const g=l*(k0+(k1-k0)*(i/8)**.8);return[o[0]+ar[0]*g,o[1]+ar[1]*g]}),pun=ala?[e[0]+dx*.2+ar[0]*l*.17,e[1]+dy*.2+ar[1]*l*.17]:e;
+      b.fillStyle='rgb(0,45,0)';b.beginPath();tr(b,[...v].reverse().concat(borde(.13,.05)));b.fill();b.fillStyle='rgb(0,215,0)';b.beginPath();tr(b,[...v].reverse().concat([pun],borde(.1,.02)));b.fill()}
+    // Cejas: relleno suave más trazos en la dirección del pelo
+    for(const c of[CD,CI]){const su=c.slice(0,5).map(q).reverse(),ba=c.slice(5).map(q),en=(L,t)=>{t=Math.min(.999,Math.max(0,t))*4;const i=Math.floor(t),f=t-i;return[L[i][0]+(L[i+1][0]-L[i][0])*f,L[i][1]+(L[i+1][1]-L[i][1])*f]};
+      b.fillStyle='rgb(0,0,95)';b.beginPath();tr(b,c);b.fill();b.lineCap='round';b.lineWidth=1.5;
+      for(let n=0;n<46;n++){const t=n/45,az=(n*7919%13)/13,x=en(ba,t),y=en(su,t+.1+.05*az),f0=.05+.25*az,f1=.72+.26*((n*104729%11)/11);b.strokeStyle=`rgb(0,0,${Math.round((t<.12?70:130)+30*az)})`;b.beginPath();b.moveTo(x[0]+(y[0]-x[0])*f0,x[1]+(y[1]-x[1])*f0);b.lineTo(x[0]+(y[0]-x[0])*f1,x[1]+(y[1]-x[1])*f1);b.stroke()}}
     return{A,B,caja:cj}}
   return{crear,medir,analizar,mascaras,centro,NOMBRES,ZONAS}})();

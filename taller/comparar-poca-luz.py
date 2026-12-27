@@ -19,6 +19,6 @@ with sync_playwright() as p:
       g.wait_for_timeout(600);im=Image.open(io.BytesIO(base64.b64decode(g.evaluate("document.querySelector('#lienzo').toDataURL()").split(',')[1]))).convert('RGB');K.paste(im.crop(cr).resize((W,W)),(j*W,i*W))
     n=[]
     for j,l in enumerate(['Natural','Día','Noche']):g.click(f'[data-look="{l}"]');foto(j+1);n.append(g.inner_text('#maquillaje section:nth-of-type(3) > p >> nth=0'))
-    g.click('[data-look="Día"]');g.click('#maquillaje details summary');k=g.evaluate("DATOS.labiales.findIndex(l=>l[2]==='Fuchsia Fusion')");g.click(f'#maquillaje details [data-g=lab][data-k="{k}"]');foto(4);print(i,n);c.close()
+    g.click('[data-look="Día"]');g.click('[data-todos=lab] summary');k=g.evaluate("DATOS.prods.lab.findIndex(l=>l[2]==='Striking')");g.click(f'[data-todos=lab] [data-g=lab][data-k="{k}"]');foto(4);print(i,n);c.close()
   b.close()
 K.resize((1500,1500)).save(f'r/{out}.png')

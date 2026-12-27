@@ -19,7 +19,7 @@ const Color=(()=>{
   function matiz(lab,labs){const v=labs.filter(l=>Math.abs(l[0]-lab[0])<9).map(tinte);if(v.length<8)return .5;const h=tinte(lab);return v.filter(x=>x<h).length/v.length}
   const nombreMatiz=m=>m<1/3?'rosado':m>2/3?'dorado':'equilibrado';
   const cercania=d=>d<2?'Muy cercano':d<4?'Cercano':d<7?'Aproximado':'Lejano';
-  function mejores(lab,D,{piel='',vistos=false}={}){return D.lineas.map((ln,i)=>{const t=D.tonos.map((t,k)=>({k,t})).filter(o=>o.t[0]===i&&(!vistos||o.t[4].length)).map(o=>({...o,lab:hexLab(o.t[3])})).map(o=>({...o,d:dE(lab,o.lab)})).sort((a,b)=>a.d-b.d);
+  function mejores(lab,D,{piel='',todos=false}={}){return D.lineas.map((ln,i)=>{const t=D.tonos.map((t,k)=>({k,t})).filter(o=>o.t[0]===i&&(todos||Object.keys(o.t[4]).length)).map(o=>({...o,lab:hexLab(o.t[3])})).map(o=>({...o,d:dE(lab,o.lab)})).sort((a,b)=>a.d-b.d);
       if(!t.length)return null;const m=t[0],cer=t.slice(1,9),cl=cer.find(o=>o.lab[0]>m.lab[0]+1.5),os=cer.find(o=>o.lab[0]<m.lab[0]-1.5);return{ln,i,m,claro:cl,oscuro:os,calza:!piel||ln.piel===piel||ln.piel==='mixta'}})
     .filter(Boolean).sort((a,b)=>(b.calza-a.calza)||a.m.d-b.m.d)}
   // Criterio de estilo, no medición: un color objetivo por ocasión, calculado desde la piel (claridad, intensidad y matiz).
@@ -30,10 +30,15 @@ const Color=(()=>{
     // Por turnos, para que ningún grupo se quede con todos los colores que sirven
     for(let n=0;n<4;n++)for(const g of['nude','diario','intenso']){const q=o[g].find(z=>!us.has(z.k));r[g].push(q);us.add(q.k)}return r}
   function familia(lab,m,F){return F.map((x,k)=>({k,x,s:Math.abs(x[2]-m)*1.3+Math.abs(x[3]-lab[0])/28})).sort((a,b)=>a.s-b.s)}
+  // Colores de referencia por piel: [color, matiz 0 rosado–1 dorado, claridad de piel donde más se luce]
+  const IDEA={rub:[['#eba0a6',.1,82],['#f2a283',.85,80],['#ea7a66',.65,68],['#c4788a',.1,62],['#c03e5c',.15,46],['#c0623f',.9,56],['#a84430',.75,42],['#8c2a42',.3,34]],som:[['#dcbb98',.6,82],['#94796c',.35,74],['#93667a',.1,66],['#97683a',.9,60],['#b05f35',.75,50],['#64314c',.15,48],['#62623a',.95,56],['#553324',.5,42]]};
+  // De cada idea, en orden de afinidad con la piel, el producto real que más se le parece.
+  function parecidos(lab,m,g,P){const us=new Set,l=P.map(x=>hexLab(x[3]));return familia(lab,m,IDEA[g].map(x=>[0,...x])).map(({x})=>{const t=hexLab(x[1]);let b=-1,bd=1e9;l.forEach((q,k)=>{const d=dE(q,t);if(d<bd&&!us.has(k)&&(g!=='rub'||Math.hypot(q[1],q[2])>=26)){bd=d;b=k}});if(bd>10.5)return null;us.add(b);return{k:b,x:P[b],d:bd}}).filter(Boolean)}
+  const cercaDe=(h,P)=>{const t=hexLab(h);return P.map((x,k)=>({k,x,d:dE(hexLab(x[3]),t)})).sort((a,b)=>a.d-b.d)};
   const km=(a,b,c,d)=>{const r=Math.PI/180,q=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(q))};
   const cercanas=(la,lo,D,cad)=>D.tiendas.filter(t=>!cad||cad.has(t[0])).map(t=>({t,km:km(la,lo,t[1],t[2])})).sort((a,b)=>a.km-b.km);
   // Hoja blanca: con la hoja y la piel en el mismo cuadro se descuenta el color y la fuerza de la luz.
   function conHoja(piel,hoja){const s=hoja.map(aS),l=linLab(hoja);if(Math.max(...s)>.982)return{error:'La hoja se ve quemada por la luz. Aléjate un poco de la ventana o lámpara y toca de nuevo.'};if(Math.max(...s)<.35)return{error:'La hoja se ve muy oscura. Busca más luz y toca de nuevo.'};if(Math.hypot(l[1],l[2])>32||lum(hoja)<lum(piel)*.95)return{error:'Eso no parece la hoja blanca. Toca el centro de la hoja.'};
     const r=piel.map((c,i)=>Math.min(1,c*.88/hoja[i])),q=linLab(r);if(q[0]<15||q[0]>94)return{error:'La medición salió fuera de rango. Pon la hoja pegada a la cara, con la misma luz.'};return{piel:r}}
-  return{aLin,aS,hexLin,linHex,linLab,hexLab,lum,dE,tinte,ita,grupoIta,matiz,nombreMatiz,cercania,mejores,labiales,familia,km,cercanas,conHoja}})();
+  return{aLin,aS,hexLin,linHex,linLab,hexLab,lum,dE,tinte,ita,grupoIta,matiz,nombreMatiz,cercania,mejores,labiales,familia,parecidos,cercaDe,km,cercanas,conHoja}})();
 if(typeof module!=='undefined')module.exports=Color;
