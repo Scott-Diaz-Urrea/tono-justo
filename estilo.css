@@ -52,3 +52,4 @@ footer{background:light-dark(#35000f,#120007);color:#ffd6e1;padding:26px 18px 11
 @media(min-width:900px){header{padding:18px 32px 12px}h1{font-size:40px}main{grid-template-columns:minmax(0,1.1fr) minmax(430px,1fr);align-items:start}.espejo{position:sticky;top:0}.marco,.vivo .marco{height:calc(100vh - 56px);min-height:520px}#muro{height:0;flex:1 1 0;min-height:0;padding-inline:5%}#muro button{flex-basis:140px}.inicio{padding:30px 32px 34px}.panel{padding:0 max(28px,3vw) 60px 32px}nav{position:sticky;top:0;bottom:auto;border:0;padding:14px 0;margin-bottom:10px;gap:4px}footer{padding:26px 32px}}
 @media(min-width:900px) and (max-height:760px){.inicio h2{font-size:44px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.fotocolor{background:var(--sua);border-radius:26px;padding:20px 18px;display:grid;gap:12px}#fc-lienzo{display:block;margin:auto;max-width:100%;max-height:70vh;border-radius:20px;cursor:crosshair;touch-action:manipulation}
