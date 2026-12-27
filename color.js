@@ -25,8 +25,10 @@ const Color=(()=>{
   // Criterio de estilo, no medición: un color objetivo por ocasión, calculado desde la piel (claridad, intensidad y matiz).
   function objetivos(lab,m){const p=(L,c,h)=>[L,c*Math.cos(h*Math.PI/180),c*Math.sin(h*Math.PI/180)],lim=(x,a,b)=>Math.min(b,Math.max(a,x));
     return{nude:[lim(lab[0]-11,24,66),lab[1]+9,Math.max(6,lab[2]-4)],intenso:p(lim(lab[0]-24,22,33),38,12+m*16),diario:p(lim(lab[0]-17,30,52),34,16+m*20)}}
-  function labiales(lab,m,L){const ob=objetivos(lab,m),l=L.map(x=>hexLab(x[3])),us=new Set,r={nude:[],diario:[],intenso:[]};
-    for(const g of['nude','intenso','diario']){r[g]=L.map((x,k)=>({k,x,s:dE(l[k],ob[g])})).filter(o=>!us.has(o.k)).sort((a,b)=>a.s-b.s).slice(0,4);r[g].forEach(o=>us.add(o.k))}return r}
+  function labiales(lab,m,L){const ob=objetivos(lab,m),l=L.map(x=>hexLab(x[3])),us=new Set,r={nude:[],diario:[],intenso:[]},tope={nude:36,diario:42,intenso:46};
+    const o={};for(const g in r)o[g]=L.map((x,k)=>({k,x,s:dE(l[k],ob[g])+Math.max(0,Math.hypot(l[k][1],l[k][2])-tope[g])/2.5})).sort((a,b)=>a.s-b.s);
+    // Por turnos, para que ningún grupo se quede con todos los colores que sirven
+    for(let n=0;n<4;n++)for(const g of['nude','diario','intenso']){const q=o[g].find(z=>!us.has(z.k));r[g].push(q);us.add(q.k)}return r}
   function familia(lab,m,F){return F.map((x,k)=>({k,x,s:Math.abs(x[2]-m)*1.3+Math.abs(x[3]-lab[0])/28})).sort((a,b)=>a.s-b.s)}
   const km=(a,b,c,d)=>{const r=Math.PI/180,q=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(q))};
   const cercanas=(la,lo,D,cad)=>D.tiendas.filter(t=>!cad||cad.has(t[0])).map(t=>({t,km:km(la,lo,t[1],t[2])})).sort((a,b)=>a.km-b.km);
