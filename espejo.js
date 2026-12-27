@@ -6,13 +6,23 @@ function crearEspejo(lienzo){
   const FN=H+`uniform sampler2D t,b,A,B;uniform vec4 caja;uniform float hay,corte,brillo;uniform vec3 piel,ref,labio,cBase,cLab,cRub,cSom,cDel,cCej;uniform vec3 i1,i2;
 vec3 L(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}vec3 S(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}float Y(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 void main(){vec3 o=texture2D(t,u).rgb;vec2 m=(u-caja.xy)/caja.zw;if(hay<.5||u.x>corte||m.x<0.||m.y<0.||m.x>1.||m.y>1.){gl_FragColor=vec4(o,1.);return;}
-vec3 c=L(o),w=L(texture2D(b,vec2(u.x,1.-u.y)).rgb)+.0005;vec3 a=texture2D(A,vec2(m.x,1.-m.y)).rgb,e=texture2D(B,vec2(m.x,1.-m.y)).rgb,k=ref/piel;float yr=Y(ref);
-float pi=smoothstep(.18,.42,Y(c)/yr)*smoothstep(.15,.35,Y(w)/yr);
-float cu=i1.x*a.r*pi;vec3 d=mix(c,w+(c-w)*.72,cu);vec3 ev=mix(w,ref*Y(w)/yr,.75);d=d*mix(vec3(1.),ev/w,cu)*mix(vec3(1.),cBase/piel,cu);
-float t1=Y(c)/yr;d=mix(d,cRub*k*clamp(t1,.0,1.6),a.b*i1.z*.5*pi);
-d=mix(d,cSom*k*clamp(t1*1.15,.1,1.7),e.r*i2.x*.75);
-float tl=clamp(Y(c)/max(Y(labio),.002),.0,3.);vec3 lb=cLab*k*pow(tl,mix(.65,1.05,brillo))+brillo*smoothstep(1.5,2.6,tl)*.22*yr*vec3(1.);d=mix(d,lb,a.g*i1.y);
-d=mix(d,cCej*k*clamp(.45+.8*t1,0.,1.3),e.b*i2.z*.6);d=mix(d,cDel*k,e.g*i2.y);
+vec3 c=L(o),w=L(texture2D(b,vec2(u.x,1.-u.y)).rgb)+.0005;vec3 a=texture2D(A,vec2(m.x,1.-m.y)).rgb,e=texture2D(B,vec2(m.x,1.-m.y)).rgb,k=ref/piel;float yr=Y(ref),yc=Y(c),t1=yc/yr;
+// Solo piel: el pelo, la barba y los lentes quedan fuera
+float pi=smoothstep(.12,.4,t1)*smoothstep(.12,.35,Y(w)/yr);
+// Los reflejos de la piel son luz, no color: van por encima del pigmento
+float br=smoothstep(1.35,2.4,yc/max(Y(w),.002)*min(1.4,Y(w)/yr));
+// Base: película translúcida. Empareja un poco el color de la zona y conserva todo el detalle fino
+float cu=i1.x*a.r*pi;vec3 ev=mix(w,ref*Y(w)/yr,.45);vec3 d=c*mix(vec3(1.),ev/w,cu*.8)*mix(vec3(1.),cBase/piel,cu*.6*(1.-.6*br));
+// Rubor y sombra: tiñen lo que hay debajo en vez de taparlo
+vec3 fr=clamp(cRub/piel,vec3(.25),vec3(1.12));fr*=mix(1.,1./max(Y(fr*ref)/yr,.3),.45);d*=mix(vec3(1.),fr,a.b*i1.z*.42*pi*(1.-.7*br));
+vec3 fs=clamp(cSom/piel,vec3(.12),vec3(1.3));d*=mix(vec3(1.),fs,min(1.,e.r*1.35)*i2.x*.9);
+// Labios: tinte más una capa de pigmento que sigue el relieve; el brillo propio del labio se devuelve al final
+float yl=max(Y(labio),.002),tl=yc/yl,es=smoothstep(1.25,2.6,tl);vec3 cl=cLab*k;float yo=Y(cl),ob=min(yo,mix(yl,yr,.35)*1.25);cl*=mix(1.,ob/max(yo,.001),.7);
+vec3 capa=cl*pow(clamp(tl,.04,1.45),.95),tin=c*clamp(cl/max(labio,vec3(.004)),vec3(.12),vec3(1.4));vec3 lb=mix(tin,capa,.65)+vec3(1.)*max(0.,yc-yl*1.35)*(.26+brillo*.9)*es+brillo*smoothstep(1.1,1.9,tl)*.05*yr;
+d=mix(d,lb,a.g*i1.y*.9);
+// Cejas: oscurece sobre todo el vello que ya existe
+float ve=1.-smoothstep(.3,.95,t1);vec3 tc=sqrt(cCej/max(Y(cCej),.001));d*=mix(vec3(1.),tc*.5,e.b*i2.z*(.16+.7*ve));
+d=mix(d,cDel*k*.6+c*.12,e.g*i2.y*.88);
 gl_FragColor=vec4(S(d),1.);}`;
   const pr=(f)=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,V],[g.FRAGMENT_SHADER,f]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));g.attachShader(p,o)}g.bindAttribLocation(p,0,'p');g.linkProgram(p);const c={};return{p,u:n=>c[n]??=g.getUniformLocation(p,n)}};
   const bl=pr(BL),fn=pr(FN);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
@@ -23,6 +33,6 @@ gl_FragColor=vec4(S(d),1.);}`;
   // La primera pasada lee la imagen de arriba abajo; las texturas propias quedan invertidas y se leen con 1-y.
   function borra(t,x,y,r,ry=r){g.useProgram(bl.p);g.uniform1i(bl.u('t'),0);pon(0,t);for(const[d,s,f,q]of[[x,[1,0],0,r],[y,[0,1],1,ry]]){g.bindFramebuffer(g.FRAMEBUFFER,d.f);g.viewport(0,0,d.w,d.h);g.uniform2fv(bl.u('d'),s);g.uniform3fv(bl.u('r'),q);g.uniform1f(bl.u('f'),f);g.drawArrays(g.TRIANGLE_STRIP,0,4);pon(0,d.t)}}
   return{dibujar(src,w,h,ms,o){if(lienzo.width!==w||lienzo.height!==h){lienzo.width=w;lienzo.height=h}g.activeTexture(g.TEXTURE0);sube(T,src);
-    if(ms){const an=ms.caja[2],rx=an*.028,ry=rx*w/h;borra(T,v1,v2,[rx,rx,rx],[ry,ry,ry]);g.activeTexture(g.TEXTURE0);sube(TA,ms.A);borra(TA,a1,a2,[.011,.0035,.012]);g.activeTexture(g.TEXTURE0);sube(TB,ms.B);borra(TB,b1,b2,[.013,.0016,.005])}
+    if(ms){const an=ms.caja[2],rx=an*.028,ry=rx*w/h;borra(T,v1,v2,[rx,rx,rx],[ry,ry,ry]);g.activeTexture(g.TEXTURE0);sube(TA,ms.A);borra(TA,a1,a2,[.024,.0042,.016]);g.activeTexture(g.TEXTURE0);sube(TB,ms.B);borra(TB,b1,b2,[.013,.0022,.0065])}
     g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);g.useProgram(fn.p);[T,v2.t,a2.t,b2.t].forEach((t,i)=>pon(i,t));['t','b','A','B'].forEach((n,i)=>g.uniform1i(fn.u(n),i));g.uniform1f(fn.u('hay'),ms?1:0);
     if(ms){g.uniform4fv(fn.u('caja'),ms.caja);for(const n of['corte','brillo'])g.uniform1f(fn.u(n),o[n]);for(const n of['piel','ref','labio','cBase','cLab','cRub','cSom','cDel','cCej','i1','i2'])g.uniform3fv(fn.u(n),o[n])}g.drawArrays(g.TRIANGLE_STRIP,0,4)}}}

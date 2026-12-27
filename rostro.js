@@ -28,9 +28,10 @@ const Rostro=(()=>{
     for(const g of[a,b]){g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,512,512);g.globalCompositeOperation='lighter'}
     a.fillStyle='#f00';a.beginPath();for(const s of[OV,OD,OI,LE,CD,CI])tr(a,s);a.fill('evenodd');a.fillStyle='#0f0';a.beginPath();tr(a,LE);tr(a,LI);a.fill('evenodd');
     const an=Math.hypot(q(234)[0]-q(454)[0],q(234)[1]-q(454)[1]);
-    for(const[i,j]of[[50,234],[280,454]]){const c=mz(i,j,.12),e=q(j),R=an*.17;a.save();a.translate(...c);a.rotate(Math.atan2(e[1]-c[1],e[0]-c[0]));a.scale(1.25,.8);const g=a.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'rgb(0,0,255)');g.addColorStop(.5,'rgb(0,0,140)');g.addColorStop(1,'rgb(0,0,0)');a.fillStyle=g;a.fillRect(-R,-R,2*R,2*R);a.restore()}
-    b.fillStyle='#f00';for(const[p,s,c]of[[PD,SD,CD],[PI,SI,CI]]){b.beginPath();tr(b,[...p,...s]);b.fill()}
-    b.fillStyle='#0f0';for(const p of[PD,PI]){const v=p.map(q),e=v[0],n=v[8],dx=e[0]-n[0],dy=e[1]-n[1],l=Math.hypot(dx,dy)||1,s=Math.sign(dx)||1,arr=[dy/l*s,-dx/l*s],up=v.map((o,i)=>{const g=l*(.075-.055*i/8);return[o[0]+arr[0]*g,o[1]+arr[1]*g]}),punta=ala?[e[0]+dx/l*l*.2+arr[0]*l*.17,e[1]+dy/l*l*.2+arr[1]*l*.17]:e;b.beginPath();tr(b,[...v].reverse().concat([punta],up));b.fill()}
+    for(const[i,j]of[[50,234],[280,454]]){const c=mz(i,j,.2),e=q(j),R=an*.25;a.save();a.translate(...c);a.rotate(Math.atan2(e[1]-c[1],e[0]-c[0]));a.scale(1.2,.72);const g=a.createRadialGradient(0,0,0,0,0,R);for(let s=0;s<=8;s++)g.addColorStop(s/8,`rgb(0,0,${Math.round(255*(Math.exp(-3.6*(s/8)**2)-Math.exp(-3.6))/(1-Math.exp(-3.6)))})`);a.fillStyle=g;a.fillRect(-R,-R,2*R,2*R);a.restore()}
+    // Sombra difuminada: más pigmento junto a las pestañas y hacia afuera
+    b.fillStyle='rgb(36,0,0)';for(const[p,s]of[[PD,SD],[PI,SI]])for(let n=1;n<=7;n++){const f=n/7*.92;b.beginPath();tr(b,[...p,...s.map((z,j)=>mz(p[[7,6,4,2,1][j]],z,f*(.72+.07*j)))]);b.fill()}
+    b.fillStyle='#0f0';for(const p of[PD,PI]){const v=p.map(q),e=v[0],n=v[8],dx=e[0]-n[0],dy=e[1]-n[1],l=Math.hypot(dx,dy)||1,s=Math.sign(dx)||1,arr=[dy/l*s,-dx/l*s],up=v.map((o,i)=>{const g=l*(.042-.034*i/8);return[o[0]+arr[0]*g,o[1]+arr[1]*g]}),punta=ala?[e[0]+dx/l*l*.12+arr[0]*l*.1,e[1]+dy/l*l*.12+arr[1]*l*.1]:e;b.beginPath();tr(b,[...v].reverse().concat([punta],up));b.fill()}
     b.fillStyle='#00f';for(const c of[CD,CI]){b.beginPath();tr(b,c);b.fill()}
     return{A,B,caja:cj}}
   return{crear,medir,analizar,mascaras,centro,NOMBRES,ZONAS}})();

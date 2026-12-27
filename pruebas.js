@@ -5,6 +5,7 @@ t('cada base se encuentra a sí misma',()=>D.tonos.forEach(x=>{const r=C.mejores
 t('la hoja blanca recupera la piel bajo luz cálida, fría y tenue',()=>{for(const k of[[.8,.62,.4],[.5,.6,.78],[.3,.28,.25]])for(const h of['#f1c9ae','#c08a60','#5b3d33']){const p=C.hexLin(h),r=C.conHoja(p.map((c,i)=>c*k[i]),k.map(c=>c*.88));a(!r.error,r.error);a(C.dE(C.linLab(r.piel),C.linLab(p))<.01)}});
 t('hoja quemada, oscura o que no es hoja se rechaza',()=>{const p=[.4,.25,.17];a(C.conHoja(p,[1,1,1]).error);a(C.conHoja([.02,.01,.01],[.05,.05,.05]).error);a(C.conHoja(p,[.4,.05,.05]).error)});
 t('siempre hay labiales en los tres grupos',()=>D.tonos.forEach(x=>{const l=C.hexLab(x[3]),r=C.labiales(l,.5,D.labiales);for(const g in r)a(r[g].length>=1,x[3]+' '+g)}));
+t('intenso es más oscuro que nude y nunca más claro que la piel',()=>['#f1c9ae','#d9a27e','#a0694f','#8a5a3c','#6f452f'].forEach(h=>{const l=C.hexLab(h),r=C.labiales(l,.4,D.labiales),L=g=>C.hexLab(r[g][0].x[3])[0];a(L('intenso')<L('nude'),h);a(L('intenso')<l[0],h)}));
 t('tiendas en Chile y ordenadas',()=>{D.tiendas.forEach(x=>a(x[1]<-17&&x[1]>-56.5&&x[2]<-66&&x[2]>-110));const r=C.cercanas(-33.4372,-70.6506,D);a(r[0].km<2);r.slice(1).forEach((x,i)=>a(x.km>=r[i].km))});
 t('distancia Santiago–Valparaíso ≈ 100 km',()=>{const k=C.km(-33.4372,-70.6506,-33.0458,-71.6197);a(k>95&&k<105,k)});
 console.log(n+' pruebas correctas');

@@ -22,11 +22,11 @@ const Color=(()=>{
   function mejores(lab,D,{piel='',vistos=false}={}){return D.lineas.map((ln,i)=>{const t=D.tonos.map((t,k)=>({k,t})).filter(o=>o.t[0]===i&&(!vistos||o.t[4].length)).map(o=>({...o,lab:hexLab(o.t[3])})).map(o=>({...o,d:dE(lab,o.lab)})).sort((a,b)=>a.d-b.d);
       if(!t.length)return null;const m=t[0],cer=t.slice(1,9),cl=cer.find(o=>o.lab[0]>m.lab[0]+1.5),os=cer.find(o=>o.lab[0]<m.lab[0]-1.5);return{ln,i,m,claro:cl,oscuro:os,calza:!piel||ln.piel===piel||ln.piel==='mixta'}})
     .filter(Boolean).sort((a,b)=>(b.calza-a.calza)||a.m.d-b.m.d)}
-  const META={nude:20,diario:34,intenso:52};
-  // Criterio de estilo, no medición: matiz parecido al de la piel y contraste según la ocasión.
-  function labiales(lab,m,L){const r={nude:[],diario:[],intenso:[]};L.forEach((x,k)=>{const l=hexLab(x[3]);if(l[1]<8||l[2]<-8)return;const d=dE(lab,l),v=Math.min(1,Math.max(0,(tinte(l)-5)/40));
-      for(const g in META){if(g==='nude'&&l[0]>lab[0]-3)continue;const cr=Math.hypot(l[1],l[2]),s=(g==='intenso'?Math.max(0,30-l[0])/6:0)+Math.max(0,cr-{nude:30,diario:42,intenso:75}[g])/9+Math.abs(d-META[g])/14+Math.abs(v-m)*1.6;r[g].push({k,x,s})}});
-    const us=new Set;for(const g of['nude','diario','intenso']){r[g]=r[g].sort((a,b)=>a.s-b.s).filter(o=>!us.has(o.k)).slice(0,4);r[g].forEach(o=>us.add(o.k))}return r}
+  // Criterio de estilo, no medición: un color objetivo por ocasión, calculado desde la piel (claridad, intensidad y matiz).
+  function objetivos(lab,m){const p=(L,c,h)=>[L,c*Math.cos(h*Math.PI/180),c*Math.sin(h*Math.PI/180)],lim=(x,a,b)=>Math.min(b,Math.max(a,x));
+    return{nude:[lim(lab[0]-11,24,66),lab[1]+9,Math.max(6,lab[2]-4)],intenso:p(lim(lab[0]-24,22,33),38,12+m*16),diario:p(lim(lab[0]-17,30,52),34,16+m*20)}}
+  function labiales(lab,m,L){const ob=objetivos(lab,m),l=L.map(x=>hexLab(x[3])),us=new Set,r={nude:[],diario:[],intenso:[]};
+    for(const g of['nude','intenso','diario']){r[g]=L.map((x,k)=>({k,x,s:dE(l[k],ob[g])})).filter(o=>!us.has(o.k)).sort((a,b)=>a.s-b.s).slice(0,4);r[g].forEach(o=>us.add(o.k))}return r}
   function familia(lab,m,F){return F.map((x,k)=>({k,x,s:Math.abs(x[2]-m)*1.3+Math.abs(x[3]-lab[0])/28})).sort((a,b)=>a.s-b.s)}
   const km=(a,b,c,d)=>{const r=Math.PI/180,q=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(q))};
   const cercanas=(la,lo,D,cad)=>D.tiendas.filter(t=>!cad||cad.has(t[0])).map(t=>({t,km:km(la,lo,t[1],t[2])})).sort((a,b)=>a.km-b.km);
