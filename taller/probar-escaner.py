@@ -1,4 +1,5 @@
 import http.server,threading,functools,sys,io,time
+http.server.ThreadingHTTPServer.request_queue_size=128
 from PIL import Image,ImageDraw,ImageFilter
 from playwright.sync_api import sync_playwright
 def ean(c,W=1280,H=960,mod=5,giro=4):

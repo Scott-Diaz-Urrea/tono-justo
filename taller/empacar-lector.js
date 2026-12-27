@@ -1,0 +1,3 @@
+const fs=require('fs'),z=require('zlib');const w=z.gzipSync(fs.readFileSync(process.argv[2]+'/dist/reader/zxing_reader.wasm'),{level:9}).toString('base64');
+fs.writeFileSync(process.argv[3]+'/lector-motor.js','/* zxing-wasm 3.1.9 (MIT) con ZXing-C++ (Apache 2.0). Ver lector-LICENCIA.txt */\n'+fs.readFileSync(process.argv[2]+'/dist/iife/reader/index.js','utf8').replace(/\/\/# sourceMappingURL.*/,'')+`\nwindow.ZXINGW=ZXingWASM;window.ZXINGB="${w}";\n`);
+fs.writeFileSync(process.argv[3]+'/lector-LICENCIA.txt','zxing-wasm: '+fs.readFileSync(process.argv[2]+'/LICENSE','utf8')+'\n\nZXing-C++ (https://github.com/zxing-cpp/zxing-cpp), incluido compilado:\n\n'+fs.readFileSync(process.argv[3]+'/zxing-LICENSE.txt','utf8'))

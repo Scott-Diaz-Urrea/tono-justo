@@ -6,7 +6,7 @@ Abrir `index.html` en Chrome o Edge (para la cámara, mejor desde una dirección
 - `color.js`: diferencia de color (CIEDE2000), corrección con hoja blanca, recomendaciones, distancias.
 - `rostro.js`: detección facial, medición de zonas y máscaras. `espejo.js`: dibujo del maquillaje (WebGL).
 - `pedidos.js`: tiendas. Aquí se conecta la API de pedidos cuando haya convenio; las claves van en un servidor propio.
-- `escaner.js`: de un código o texto de etiqueta al producto, y el veredicto. `lector.js`: cámara y foto. `zxing.min.js`: lector de códigos para teléfonos que no traen uno (Apache 2.0).
+- `escaner.js`: de un código o texto de etiqueta al producto, y el veredicto. `lector.js`: cámara y foto. `lector-motor.js`: ZXing-C++ compilado, hecho con `taller/empacar-lector.js`; se mide con `taller/medir-lector.py`.
 - `codigos.js`: generado por `taller/codigos.js` DESPUÉS de cada `taller/armar.py` (los números apuntan a posiciones de `datos.js`).
 - `datos.js`: generado por `taller/armar.py`; no editar a mano.
 - Pruebas: `node pruebas.js`.
