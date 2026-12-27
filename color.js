@@ -19,16 +19,18 @@ const Color=(()=>{
   function matiz(lab,labs){const v=labs.filter(l=>Math.abs(l[0]-lab[0])<9).map(tinte);if(v.length<8)return .5;const h=tinte(lab);return v.filter(x=>x<h).length/v.length}
   const nombreMatiz=m=>m<1/3?'rosado':m>2/3?'dorado':'equilibrado';
   const cercania=d=>d<2?'Muy cercano':d<4?'Cercano':d<7?'Aproximado':'Lejano';
-  function mejores(lab,D,{piel='',todos=false}={}){return D.lineas.map((ln,i)=>{const t=D.tonos.map((t,k)=>({k,t})).filter(o=>o.t[0]===i&&(todos||Object.keys(o.t[4]).length)).map(o=>({...o,lab:hexLab(o.t[3])})).map(o=>({...o,d:dE(lab,o.lab)})).sort((a,b)=>a.d-b.d);
+  // La muestra digital puede engañar: ¿la marca destina este tono a una piel mucho más clara u oscura? (-1 más oscura, 1 más clara)
+  function choca(l,t,D){const p=D.prof?.[t[5]];return!p?0:l[0]>p[2]+2?-1:l[0]<p[1]-2?1:0}
+  function mejores(lab,D,{piel='',todos=false,pasa}={}){return D.lineas.map((ln,i)=>{const t=D.tonos.map((t,k)=>({k,t})).filter(o=>o.t[0]===i&&(todos||Object.keys(o.t[4]).length)&&(!pasa||pasa(o.k))).map(o=>({...o,lab:hexLab(o.t[3])})).map(o=>({...o,d:dE(lab,o.lab)})).map(o=>({...o,o:o.d+(choca(lab,o.t,D)?6:0)})).sort((a,b)=>a.o-b.o);
       if(!t.length)return null;const m=t[0],cer=t.slice(1,9),cl=cer.find(o=>o.lab[0]>m.lab[0]+1.5),os=cer.find(o=>o.lab[0]<m.lab[0]-1.5);return{ln,i,m,claro:cl,oscuro:os,calza:!piel||ln.piel===piel||ln.piel==='mixta'}})
-    .filter(Boolean).sort((a,b)=>(b.calza-a.calza)||a.m.d-b.m.d)}
+    .filter(Boolean).sort((a,b)=>(b.calza-a.calza)||a.m.o-b.m.o)}
   // Criterio de estilo, no medición: un color objetivo por ocasión, calculado desde la piel (claridad, intensidad y matiz).
   function objetivos(lab,m){const p=(L,c,h)=>[L,c*Math.cos(h*Math.PI/180),c*Math.sin(h*Math.PI/180)],lim=(x,a,b)=>Math.min(b,Math.max(a,x));
     return{nude:[lim(lab[0]-11,24,66),lab[1]+9,Math.max(6,lab[2]-4)],intenso:p(lim(lab[0]-24,22,33),38,12+m*16),diario:p(lim(lab[0]-17,30,52),34,16+m*20)}}
   function labiales(lab,m,L){const ob=objetivos(lab,m),l=L.map(x=>hexLab(x[3])),us=new Set,r={nude:[],diario:[],intenso:[]},tope={nude:36,diario:42,intenso:46};
     const o={};for(const g in r)o[g]=L.map((x,k)=>({k,x,s:dE(l[k],ob[g])+Math.max(0,Math.hypot(l[k][1],l[k][2])-tope[g])/2.5})).sort((a,b)=>a.s-b.s);
     // Por turnos, para que ningún grupo se quede con todos los colores que sirven
-    for(let n=0;n<4;n++)for(const g of['nude','diario','intenso']){const q=o[g].find(z=>!us.has(z.k));r[g].push(q);us.add(q.k)}return r}
+    for(let n=0;n<4;n++)for(const g of['nude','diario','intenso']){const q=o[g].find(z=>!us.has(z.k));if(q){r[g].push(q);us.add(q.k)}}return r}
   function familia(lab,m,F){return F.map((x,k)=>({k,x,s:Math.abs(x[2]-m)*1.3+Math.abs(x[3]-lab[0])/28})).sort((a,b)=>a.s-b.s)}
   // Colores de referencia por piel: [color, matiz 0 rosado–1 dorado, claridad de piel donde más se luce]
   const IDEA={rub:[['#eba0a6',.1,82],['#f2a283',.85,80],['#ea7a66',.65,68],['#c4788a',.1,62],['#c03e5c',.15,46],['#c0623f',.9,56],['#a84430',.75,42],['#8c2a42',.3,34]],som:[['#dcbb98',.6,82],['#94796c',.35,74],['#93667a',.1,66],['#97683a',.9,60],['#b05f35',.75,50],['#64314c',.15,48],['#62623a',.95,56],['#553324',.5,42]]};
@@ -44,5 +46,5 @@ const Color=(()=>{
   // Hoja blanca: con la hoja y la piel en el mismo cuadro se descuenta el color y la fuerza de la luz.
   function conHoja(piel,hoja){const s=hoja.map(aS),l=linLab(hoja);if(Math.max(...s)>.982)return{error:'La hoja se ve quemada por la luz. Aléjate un poco de la ventana o lámpara y toca de nuevo.'};if(Math.max(...s)<.35)return{error:'La hoja se ve muy oscura. Busca más luz y toca de nuevo.'};if(Math.hypot(l[1],l[2])>32||lum(hoja)<lum(piel)*.95)return{error:'Eso no parece la hoja blanca. Toca el centro de la hoja.'};
     const r=piel.map((c,i)=>Math.min(1,c*.88/hoja[i])),q=linLab(r);if(q[0]<15||q[0]>94)return{error:'La medición salió fuera de rango. Pon la hoja pegada a la cara, con la misma luz.'};return{piel:r}}
-  return{aLin,aS,hexLin,linHex,linLab,hexLab,lum,dE,tinte,ita,grupoIta,matiz,nombreMatiz,cercania,mejores,labiales,familia,parecidos,cercaDe,km,cercanas,conHoja,claridad,tonoEn}})();
+  return{aLin,aS,hexLin,linHex,linLab,hexLab,lum,dE,tinte,ita,grupoIta,choca,matiz,nombreMatiz,cercania,mejores,labiales,objetivos,IDEA,familia,parecidos,cercaDe,km,cercanas,conHoja,claridad,tonoEn}})();
 if(typeof module!=='undefined')module.exports=Color;

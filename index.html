@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="es-CL"><head><meta charset="utf-8"><title>Tono justo</title><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="manifest" href="manifest.webmanifest">
-<meta name="claude:search" content="Probador de maquillaje en vivo con cámara o foto. Mide el tono de piel, busca la base más parecida entre tonos reales, prueba labiales, rubor, sombras, delineado y cejas, y muestra tiendas cercanas en Chile. Incluye lectura cosmética de la piel y modo lente. Muro de tonos de piel con rojo labial. También: virtual try-on, buscador de base, shade finder.">
+<meta name="claude:search" content="Probador de maquillaje en vivo con cámara o foto. Mide el tono de piel, busca la base más parecida entre tonos reales, prueba labiales, rubor, sombras, delineado y cejas, escanea el código de un producto para saber si te queda bien y muestra tiendas cercanas en Chile. Incluye lectura cosmética de la piel y modo lente. Muro de tonos de piel con rojo labial. También: virtual try-on, buscador de base, shade finder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=6"></head><body>
+<link rel="stylesheet" href="estilo.css?v=7"></head><body>
 <header><h1>Tono justo</h1><p>Tu base, tus colores y dónde encontrarlos</p></header>
 <main>
 <section class="espejo" aria-label="Espejo">
@@ -13,7 +13,7 @@
     <canvas id="lienzo" hidden></canvas>
     <canvas id="guia" hidden></canvas>
     <div class="inicio" id="inicio"><h2>Mírate con el maquillaje puesto</h2><p>Usa la cámara o una foto. También puedes tocar en el muro el tono más parecido a tu piel.</p>
-      <div class="fila"><button class="fuerte" id="abrir">Abrir cámara</button><button id="foto">Subir una foto</button></div></div>
+      <div class="fila"><button class="fuerte" id="abrir">Abrir cámara</button><button id="foto">Subir una foto</button><button data-tab="escanear">Escanear un producto</button></div></div>
     <p class="aviso" id="aviso" role="status" hidden></p>
     <input type="range" id="corte" min="0" max="100" value="100" aria-label="Comparar con y sin maquillaje" hidden>
   </div>
@@ -22,10 +22,10 @@
 </section>
 <section class="panel">
   <nav role="tablist" id="tabs"></nav>
-  <div id="tono" role="tabpanel"></div><div id="maquillaje" role="tabpanel" hidden></div><div id="tiendas" role="tabpanel" hidden></div><div id="piel" role="tabpanel" hidden></div>
+  <div id="tono" role="tabpanel"></div><div id="maquillaje" role="tabpanel" hidden></div><div id="escanear" role="tabpanel" hidden></div><div id="tiendas" role="tabpanel" hidden></div><div id="piel" role="tabpanel" hidden></div>
 </section>
 </main>
-<footer><p>Tonos de base: <a href="https://github.com/the-pudding/data/tree/master/foundation-names">The Pudding</a>, tomados de Ulta en 2021. Labiales, rubores, sombras, delineadores y cejas: fichas de Falabella, Paris y Farmacias Ahumada, diciembre de 2026. Tiendas: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Detección facial: MediaPipe. Las marcas pertenecen a sus dueños; esta app no tiene relación con ellas.</p></footer>
+<footer><p>Tonos de base: <a href="https://github.com/the-pudding/data/tree/master/foundation-names">The Pudding</a>, tomados de Ulta en 2021. Labiales, rubores, sombras, delineadores y cejas: fichas de Falabella, Paris, Farmacias Ahumada y Maicao, diciembre de 2026. Tiendas: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Códigos de barras: <a href="https://world.openbeautyfacts.org">Open Beauty Facts</a> (ODbL). Detección facial: MediaPipe. Lector de códigos: ZXing (<a href="zxing-LICENSE.txt">Apache 2.0</a>). Las marcas pertenecen a sus dueños; esta app no tiene relación con ellas.</p></footer>
 <input type="file" id="archivo" accept="image/*" hidden>
-<script src="datos.js?v=6"></script><script src="color.js?v=6"></script><script src="pedidos.js?v=6"></script><script src="rostro.js?v=6"></script><script src="espejo.js?v=6"></script><script src="app.js?v=6"></script>
+<script src="datos.js?v=7"></script><script src="color.js?v=7"></script><script src="pedidos.js?v=7"></script><script src="codigos.js?v=7"></script><script src="escaner.js?v=7"></script><script src="lector.js?v=7"></script><script src="rostro.js?v=7"></script><script src="espejo.js?v=7"></script><script src="app.js?v=7"></script>
 </body></html>

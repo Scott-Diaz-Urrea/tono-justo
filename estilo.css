@@ -15,7 +15,7 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);borde
 .aviso{position:absolute;top:12px;left:12px;right:12px;margin:auto;width:fit-content;max-width:calc(100% - 24px);background:#2b0710;color:#fff;padding:8px 14px;border-radius:10px}
 #corte{position:absolute;left:0;right:0;bottom:14px;width:calc(100% - 32px);margin:0 16px;height:44px;accent-color:#fff}
 .barra{display:flex;gap:8px;padding:10px 16px 0;flex-wrap:wrap}.sel select{max-width:210px}.nota{padding:10px 16px;font-size:14px;color:var(--tenue)}
-.panel{padding:0 16px 32px}nav{position:sticky;top:0;z-index:3;background:var(--bg);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px 0}nav button{padding:8px 2px;font-size:15px}
+.panel{padding:0 16px 32px}nav{position:sticky;top:0;z-index:3;background:var(--bg);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:10px 0}nav button{padding:8px 0;font-size:14px}
 [role=tabpanel]{display:grid;gap:22px}[role=tabpanel]>section{display:grid;gap:12px}
 .medida{display:grid;grid-template-columns:112px 1fr;border-radius:14px;overflow:hidden;background:var(--sua)}.medida>i{min-height:124px}.medida>div{padding:14px;display:grid;gap:4px;align-content:center}.medida b{font-size:20px;line-height:1.2}
 .escala{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.escala button{min-height:56px;padding:0;border-radius:8px}.escala button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--act)}.gota{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:6px;vertical-align:-4px;border:1px solid var(--lin)}
@@ -33,6 +33,12 @@ a.ir{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700}
 .ficha{display:grid;grid-template-columns:52px 1fr;gap:8px 12px;align-items:center;background:var(--sua);border-radius:14px;padding:12px}.ficha>i{height:52px;border-radius:10px;border:1px solid var(--lin)}.ficha>div:nth-child(2){display:grid}.ficha .fila{grid-column:1/-1}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}.oc{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 footer{background:var(--sua);padding:18px max(16px,3vw);font-size:14px}footer p{max-width:110ch}
-@media(max-width:679px){.vivo{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1.5px solid var(--lin)}.vivo .marco{min-height:0;height:min(46vh,calc(100vw*var(--r,1)))}.vivo .nota{display:none}.vivo .barra{flex-wrap:nowrap;overflow-x:auto;padding:8px 16px}.barra>*{flex:none}.vivo+.panel nav{position:static}.panel{scroll-margin-top:52vh}}
+@media(max-width:679px){.vivo{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1.5px solid var(--lin)}.vivo .marco{min-height:0;height:min(46vh,calc(100vw*var(--r,1)))}.vivo .nota{display:none}.vivo .barra{flex-wrap:nowrap;overflow-x:auto;padding:8px 16px}.barra>*{flex:none}.vivo+.panel nav{position:static}.vivo+.panel{scroll-margin-top:52vh}}
 @media(min-width:680px){main{grid-template-columns:minmax(0,1.1fr) minmax(330px,1fr);align-items:start}.espejo{position:sticky;top:0}.marco{height:calc(100vh - 150px);min-height:440px}.panel{padding-inline:20px max(20px,3vw)}}
 @media(min-width:1100px){main{grid-template-columns:minmax(0,1.35fr) minmax(420px,1fr)}}
+.visor{position:relative;border-radius:14px;overflow:hidden;background:#2b0710;aspect-ratio:4/3;max-height:52vh;width:100%}.visor video{width:100%;height:100%;object-fit:cover;display:block}.visor i{position:absolute;inset:22% 6%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgb(43 7 16/.45)}
+.pila,.vere{display:grid;gap:12px}#esc-form,#esc-aprende{align-items:end}.fallo{border-radius:14px;padding:16px;color:#fff;display:grid;gap:4px}.fallo b{font:900 28px/1.1 "Red Hat Display",sans-serif}.fallo.si{background:#0b6b3a}.fallo.mas{background:#8a4b00}.fallo.no{background:#8f0a22}.fallo.neu{background:var(--sua);color:var(--ink)}
+.par{display:flex;gap:4px}.par>div{flex:1;display:grid;gap:4px}.par i{display:block;height:72px;border-radius:10px;border:1px solid var(--lin)}
+.ops{display:grid;gap:8px}.ops button{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;padding:8px}.ops i{height:44px;border-radius:8px;border:1px solid var(--lin)}
+.leyendo>section>p,.leyendo #esc-foto,.leyendo #esc-form{display:none}@media(max-width:679px){.leyendo .visor{aspect-ratio:auto;height:34vh}}
+.leyendo{min-height:100vh;align-content:start}
