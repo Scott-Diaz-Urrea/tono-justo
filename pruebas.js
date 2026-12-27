@@ -1,0 +1,10 @@
+const C=require('./color.js'),D=require('./datos.js'),a=require('assert');let n=0;const t=(m,f)=>{f();n++;console.log('ok',m)};
+t('CIEDE2000 contra pares publicados (Sharma 2005)',()=>{for(const[x,y,e]of[[[50,2.6772,-79.7751],[50,0,-82.7485],2.0425],[[50,-1.3802,-84.2814],[50,0,-82.7485],1],[[50,2.5,0],[73,25,-18],27.1492],[[50,2.5,0],[50,3.2592,.335],1],[[60.2574,-34.0099,36.2677],[60.4626,-34.1751,39.4387],1.2644],[[22.7233,20.0904,-46.694],[23.0331,14.973,-42.5619],2.0373],[[2.0776,.0795,-1.135],[.9033,-.0636,-.5514],.9082]])a(Math.abs(C.dE(x,y)-e)<1e-3,`${C.dE(x,y)} vs ${e}`)});
+t('hex ida y vuelta',()=>D.tonos.forEach(x=>a.equal(C.linHex(C.hexLin(x[3])),x[3])));
+t('cada base se encuentra a sí misma',()=>D.tonos.forEach(x=>{const r=C.mejores(C.hexLab(x[3]),D).find(r=>r.i===x[0]);a(r.m.d<1e-6)}));
+t('la hoja blanca recupera la piel bajo luz cálida, fría y tenue',()=>{for(const k of[[.8,.62,.4],[.5,.6,.78],[.3,.28,.25]])for(const h of['#f1c9ae','#c08a60','#5b3d33']){const p=C.hexLin(h),r=C.conHoja(p.map((c,i)=>c*k[i]),k.map(c=>c*.88));a(!r.error,r.error);a(C.dE(C.linLab(r.piel),C.linLab(p))<.01)}});
+t('hoja quemada, oscura o que no es hoja se rechaza',()=>{const p=[.4,.25,.17];a(C.conHoja(p,[1,1,1]).error);a(C.conHoja([.02,.01,.01],[.05,.05,.05]).error);a(C.conHoja(p,[.4,.05,.05]).error)});
+t('siempre hay labiales en los tres grupos',()=>D.tonos.forEach(x=>{const l=C.hexLab(x[3]),r=C.labiales(l,.5,D.labiales);for(const g in r)a(r[g].length>=1,x[3]+' '+g)}));
+t('tiendas en Chile y ordenadas',()=>{D.tiendas.forEach(x=>a(x[1]<-17&&x[1]>-56.5&&x[2]<-66&&x[2]>-110));const r=C.cercanas(-33.4372,-70.6506,D);a(r[0].km<2);r.slice(1).forEach((x,i)=>a(x.km>=r[i].km))});
+t('distancia Santiago–Valparaíso ≈ 100 km',()=>{const k=C.km(-33.4372,-70.6506,-33.0458,-71.6197);a(k>95&&k<105,k)});
+console.log(n+' pruebas correctas');

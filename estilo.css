@@ -1,0 +1,35 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d070d);--ink:light-dark(#2b0710,#ffeef0);--sua:light-dark(#fbe3e4,#3a1019);--lin:light-dark(#e9bfc3,#64222f);--rojo:#c20d2c;--act:light-dark(#b00a26,#ff8b98);--tenue:light-dark(#6d3f48,#dba9b1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0}h2{font-size:26px;font-weight:900}h3{font-size:18px;font-weight:700}p{margin:0}a{color:var(--act)}
+header{background:var(--rojo);color:#fff;padding:14px max(16px,3vw);display:flex;gap:4px 18px;align-items:baseline;flex-wrap:wrap}h1{font-size:32px;font-weight:900;letter-spacing:-.02em}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+button,select,input[type=text]{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--lin);border-radius:10px;min-height:44px;padding:8px 14px}button{cursor:pointer;font-weight:500}button.fuerte{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.marco{position:relative;height:min(62vh,130vw);min-height:360px;overflow:hidden;background:#2b0710}
+#marco{display:flex;flex-direction:column}#muro{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr)}#muro button{border:0;border-radius:0;min-height:0;padding:0}#muro button[aria-pressed=true]{outline:4px solid #fff;outline-offset:-4px;box-shadow:inset 0 0 0 6px var(--rojo)}
+#lienzo,#guia{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.reves #lienzo,.reves #guia{transform:scaleX(-1)}#guia{pointer-events:none}.tocar #lienzo{cursor:crosshair}
+.inicio{background:var(--bg);padding:18px max(16px,3vw);display:grid;gap:8px}.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.aviso{position:absolute;top:12px;left:12px;right:12px;margin:auto;width:fit-content;max-width:calc(100% - 24px);background:#2b0710;color:#fff;padding:8px 14px;border-radius:10px}
+#corte{position:absolute;left:0;right:0;bottom:14px;width:calc(100% - 32px);margin:0 16px;height:44px;accent-color:#fff}
+.barra{display:flex;gap:8px;padding:10px 16px 0;flex-wrap:wrap}.sel select{max-width:210px}.nota{padding:10px 16px;font-size:14px;color:var(--tenue)}
+.panel{padding:0 16px 32px}nav{position:sticky;top:0;z-index:3;background:var(--bg);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px 0}nav button{padding:8px 2px;font-size:15px}
+[role=tabpanel]{display:grid;gap:22px}[role=tabpanel]>section{display:grid;gap:12px}
+.medida{display:grid;grid-template-columns:112px 1fr;border-radius:14px;overflow:hidden;background:var(--sua)}.medida>i{min-height:124px}.medida>div{padding:14px;display:grid;gap:4px;align-content:center}.medida b{font-size:20px;line-height:1.2}
+.chico{font-size:14px;color:var(--tenue)}.alerta{background:var(--sua);border-radius:10px;padding:10px 14px}
+.base{display:grid;grid-template-columns:72px 1fr;gap:4px 14px;padding:14px 0;border-top:1.5px solid var(--lin)}.base>.mu{grid-row:span 2;border-radius:10px;min-height:92px}.base .fila{grid-column:2}.base b{font-size:17px}.base.puesta>.mu{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--act)}
+.fila.jun{gap:6px}.fila.jun button{padding:6px 12px}
+.colores{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}.colores button{display:grid;gap:5px;border:0;padding:0;background:none;color:var(--ink);font-size:13px;line-height:1.2;align-content:start;text-align:left}.colores i{display:block;height:46px;border-radius:10px;border:1px solid var(--lin)}.colores button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--act)}.colores button[aria-pressed=true]{font-weight:700}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:10px}.desl{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:14px}input[type=range]{accent-color:var(--rojo);min-height:32px;width:100%}
+input[type=text]{width:100%}.campo{display:grid;gap:4px;font-weight:500;flex:1 1 180px}
+.tienda{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1.5px solid var(--lin);align-items:center}.tienda .km{font:900 20px "Red Hat Display",sans-serif;text-align:right}
+a.boton{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--lin);border-radius:10px;text-decoration:none;font-weight:500;color:var(--ink)}
+.zona{display:grid;grid-template-columns:120px 1fr 92px;gap:10px;align-items:center;font-size:15px}.zona span:last-child{font-size:14px}.pista{height:12px;border-radius:6px;background:var(--sua);overflow:hidden}.pista i{display:block;height:100%;background:var(--rojo)}
+.reg{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1.5px solid var(--lin)}.reg>i,.reg>img{width:64px;height:52px;object-fit:cover;border-radius:8px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}.oc{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+footer{background:var(--sua);padding:18px max(16px,3vw);font-size:14px}footer p{max-width:110ch}
+@media(max-width:679px){.vivo{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1.5px solid var(--lin)}.vivo .marco{min-height:0;height:min(46vh,calc(100vw*var(--r,1)))}.vivo .nota{display:none}.vivo .barra{flex-wrap:nowrap;overflow-x:auto;padding:8px 16px}.barra>*{flex:none}.vivo+.panel nav{position:static}.panel{scroll-margin-top:52vh}}
+@media(min-width:680px){main{grid-template-columns:minmax(0,1.1fr) minmax(330px,1fr);align-items:start}.espejo{position:sticky;top:0}.marco{height:calc(100vh - 150px);min-height:440px}.panel{padding-inline:20px max(20px,3vw)}}
+@media(min-width:1100px){main{grid-template-columns:minmax(0,1.35fr) minmax(420px,1fr)}}
